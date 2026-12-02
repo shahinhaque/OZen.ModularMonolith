@@ -46,9 +46,24 @@ When running in `Development`, Swagger UI opens automatically at `https://localh
 
 ## Frontend Clients (`clients/`)
 
+Make sure the backend API is running first (`https://localhost:7112`), then start either client in a separate terminal:
+
 - **Angular 19 Client** (`clients/angular-web`) — Standalone + Signals + Tailwind CSS + HTTP Interceptors
+  ```powershell
+  cd clients/angular-web
+  npm install
+  npm start
+  ```
+  Opens at `http://localhost:4200`
   - [Angular Usage Guideline](clients/angular-web/docs/01-USAGE-GUIDELINE.md)
   - [Angular Architecture & Functionality](clients/angular-web/docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md)
-- **Next.js Client** (`clients/nextjs-web`) — App Router + TypeScript + Tailwind CSS + Fetch Interceptor
+
+- **Next.js 16 Client** (`clients/nextjs-web`) — App Router + TypeScript + Tailwind CSS + Fetch Interceptor
+  ```powershell
+  cd clients/nextjs-web
+  npm install
+  npm run dev
+  ```
+  Opens at `http://localhost:3000`
   - [Next.js Usage Guideline](clients/nextjs-web/docs/01-USAGE-GUIDELINE.md)
   - [Next.js Architecture & Functionality](clients/nextjs-web/docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md)
