@@ -127,3 +127,21 @@ As **OZen Modular Monolith** grows beyond the starter skeleton, the following en
 - **Caching (`HybridCache`)**: Add L1/L2 caching for read-heavy queries.
 - **Production Hardening**: Fail-fast `JwtSettings` validation (`ValidateOnStart()`), DB connectivity health check (`AddDbContextCheck`), Correlation IDs, and config-driven CORS origins.
 
+---
+
+## 7. Frontend Clients (`clients/`)
+
+Two separate, production-structured frontend applications connected to `OZen.ModularMonolith.Api`:
+
+1. **`clients/angular-web`** (Angular 19 + Standalone Components + Signals + Tailwind CSS)
+   - Lazy routing + functional guards (`authGuard`, `guestGuard`).
+   - Functional HTTP interceptors (`authInterceptor`, `refreshTokenInterceptor` with concurrent request lock, `errorInterceptor` for RFC 7807 `ProblemDetails`).
+   - Professional dashboard UI: Login/Register, Dashboard overview, Products CRUD (Admin-gated) with search/sort/pagination, and Profile.
+   - 2 Markdown guides in `clients/angular-web/docs/`.
+
+2. **`clients/nextjs-web`** (Next.js App Router + TypeScript + Tailwind CSS)
+   - Route groups `(auth)` and `(dashboard)` + Edge `middleware.ts`.
+   - Centralized `api-client.ts` fetch interceptor with single-flight refresh token rotation and `ProblemDetails` error parsing.
+   - Matching professional dashboard UI: Login/Register, Dashboard overview, Products CRUD (Admin-gated) with search/sort/pagination, and Profile.
+   - 2 Markdown guides in `clients/nextjs-web/docs/`.
+

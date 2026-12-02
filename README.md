@@ -41,3 +41,14 @@ When running in `Development`, Swagger UI opens automatically at `https://localh
 - [Usage & Developer Guideline](docs/01-USAGE-GUIDELINE.md) — Setup, testing with Swagger/Scalar/`.http`, adding new features, and switching database providers.
 - [Architecture & Functionality Explained](docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md) — Deep-dive into **why** and **how** every pattern and library is used.
 - [Implementation Plan & Roadmap](IMPLEMENTATION_PLAN.md) — Project blueprint and Modular Monolith evolution roadmap.
+
+---
+
+## Frontend Clients (`clients/`)
+
+- **Angular 19 Client** (`clients/angular-web`) — Standalone + Signals + Tailwind CSS + HTTP Interceptors
+  - [Angular Usage Guideline](clients/angular-web/docs/01-USAGE-GUIDELINE.md)
+  - [Angular Architecture & Functionality](clients/angular-web/docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md)
+- **Next.js Client** (`clients/nextjs-web`) — App Router + TypeScript + Tailwind CSS + Fetch Interceptor
+  - [Next.js Usage Guideline](clients/nextjs-web/docs/01-USAGE-GUIDELINE.md)
+  - [Next.js Architecture & Functionality](clients/nextjs-web/docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md)
