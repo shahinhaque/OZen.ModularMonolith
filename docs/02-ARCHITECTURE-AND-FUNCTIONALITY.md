@@ -53,6 +53,7 @@ Throwing exceptions for expected business outcomes (e.g., "Product not found", "
 ### How It Works
 - `ApplicationDbContext` (`src/OZen.ModularMonolith.Infrastructure/Persistence/ApplicationDbContext.cs`) inherits `IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>` and implements `IApplicationDbContext`.
 - `AuditableEntityInterceptor` inspects `ChangeTracker.Entries<AuditableEntity>()` during `SaveChangesAsync` and stamps timestamps and the current actor from `ICurrentUserService`.
+- **SQL Projection for Pagination**: `GetProductsQueryHandler` uses `.AsNoTracking()` and projects directly to `new ProductDto(...)` in SQL before `ToListAsync()`, avoiding full entity materialization.
 - **SQLite** is configured for zero-setup local execution (`ozen.db`) and can be swapped to SQL Server or PostgreSQL in `DependencyInjection.cs`.
 
 ---

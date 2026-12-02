@@ -47,3 +47,10 @@ Native `fetch` does not ship with built-in request/response interceptors like Ax
 
 - Exposes `user`, `isAuthenticated`, `isAdmin`, `login()`, `register()`, `logout()`, `refreshProfile()`, and `notify()` via `useAuth()`.
 - `isAdmin` gates Admin-only UI controls (`+ New Product`, `Edit`, `Delete`) to match the backend's `RequireAdminRole` policy.
+
+---
+
+## 5. Server-Side Pagination & Debounced Search
+
+- `ProductsPage` (`src/app/(dashboard)/products/page.tsx`) debounces search input (`300ms`) via `useEffect` to prevent redundant API calls while typing.
+- Supports configurable page sizes (`5`, `10`, `25`, `50`), **First / Prev / numbered page / Next / Last** navigation, and displays the active `Showing X–Y of Z results` range.

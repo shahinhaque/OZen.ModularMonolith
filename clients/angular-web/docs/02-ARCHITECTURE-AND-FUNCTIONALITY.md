@@ -50,3 +50,10 @@ Registered in `src/app/app.config.ts` via `provideHttpClient(withInterceptors([.
    - If refresh fails, clears the session and redirects to `/login`.
 3. **`errorInterceptor`**
    - Parses RFC 7807 `ProblemDetails` and `ValidationProblemDetails` returned by `OZen.ModularMonolith.Api`'s `GlobalExceptionHandler` and displays a user-friendly toast notification.
+
+---
+
+## 5. Server-Side Pagination & Debounced Search
+
+- `ProductListComponent` (`src/app/features/products/product-list.component.ts`) debounces search input (`300ms`) to avoid redundant API calls while typing.
+- Supports configurable page sizes (`5`, `10`, `25`, `50`), **First / Prev / numbered page / Next / Last** navigation, and displays the active `Showing X–Y of Z results` range.
