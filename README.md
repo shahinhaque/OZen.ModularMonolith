@@ -41,9 +41,3 @@ When running in `Development`, Swagger UI opens automatically at `https://localh
 - [Usage & Developer Guideline](docs/01-USAGE-GUIDELINE.md) — Setup, testing with Swagger/Scalar/`.http`, adding new features, and switching database providers.
 - [Architecture & Functionality Explained](docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md) — Deep-dive into **why** and **how** every pattern and library is used.
 - [Implementation Plan & Roadmap](IMPLEMENTATION_PLAN.md) — Project blueprint and Modular Monolith evolution roadmap.
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
