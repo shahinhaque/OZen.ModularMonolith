@@ -54,7 +54,16 @@ public sealed class GetProductsQueryHandler(IApplicationDbContext dbContext)
         var items = await productsQuery
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .Select(p => p.ToDto())
+            .Select(p => new ProductDto(
+                p.Id,
+                p.Name,
+                p.Sku,
+                p.Description,
+                p.Price,
+                p.StockQuantity,
+                p.IsActive,
+                p.CreatedAtUtc,
+                p.LastModifiedAtUtc))
             .ToListAsync(cancellationToken);
 
         return Result.Success(new PagedResult<ProductDto>(items, pageNumber, pageSize, totalCount));

@@ -11,11 +11,21 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sortBy, setSortBy] = useState('name');
   const [sortDescending, setSortDescending] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+      setPageNumber(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -34,8 +44,8 @@ export default function ProductsPage() {
     try {
       const res = await productsService.getAll({
         pageNumber,
-        pageSize: 10,
-        search,
+        pageSize,
+        search: debouncedSearch,
         sortBy,
         sortDescending
       });
@@ -47,7 +57,7 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [pageNumber, search, sortBy, sortDescending, notify]);
+  }, [pageNumber, pageSize, debouncedSearch, sortBy, sortDescending, notify]);
 
   useEffect(() => {
     loadProducts();
@@ -127,11 +137,8 @@ export default function ProductsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           type="text"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPageNumber(1);
-          }}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search by name or SKU..."
           className="w-full sm:w-72 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
         />
@@ -229,26 +236,78 @@ export default function ProductsPage() {
         </table>
       </div>
 
-      <div className="flex items-center justify-between text-sm text-slate-400">
-        <p>
-          Page {pageNumber} of {totalPages || 1} ({totalCount} total)
-        </p>
-        <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-400">
+        <div className="flex items-center gap-3">
+          <span>
+            Showing {totalCount === 0 ? 0 : (pageNumber - 1) * pageSize + 1}–
+            {Math.min(pageNumber * pageSize, totalCount)} of {totalCount} results
+          </span>
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPageNumber(1);
+            }}
+            className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white focus:border-indigo-500 focus:outline-none"
+          >
+            <option value={5}>5 / page</option>
+            <option value={10}>10 / page</option>
+            <option value={25}>25 / page</option>
+            <option value={50}>50 / page</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={pageNumber <= 1}
+            onClick={() => setPageNumber(1)}
+            className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+          >
+            First
+          </button>
           <button
             type="button"
             disabled={pageNumber <= 1}
             onClick={() => setPageNumber((p) => p - 1)}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+            className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
           >
-            Previous
+            Prev
           </button>
+          {Array.from(
+            { length: Math.min(5, Math.max(1, totalPages)) },
+            (_, idx) => Math.max(1, Math.min(Math.max(1, totalPages) - 4, pageNumber - 2)) + idx
+          )
+            .filter((p) => p <= Math.max(1, totalPages))
+            .map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPageNumber(p)}
+                className={`min-w-[2rem] rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                  p === pageNumber
+                    ? 'border-indigo-500 bg-indigo-600 text-white'
+                    : 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
           <button
             type="button"
             disabled={pageNumber >= totalPages}
             onClick={() => setPageNumber((p) => p + 1)}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+            className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
           >
             Next
+          </button>
+          <button
+            type="button"
+            disabled={pageNumber >= totalPages}
+            onClick={() => setPageNumber(totalPages)}
+            className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+          >
+            Last
           </button>
         </div>
       </div>

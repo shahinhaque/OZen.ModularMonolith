@@ -134,24 +134,69 @@ import { ToastService } from '../../core/services/toast.service';
       </div>
 
       <!-- Pagination -->
-      <div class="flex items-center justify-between text-sm text-slate-400">
-        <p>Page {{ pageNumber() }} of {{ totalPages() || 1 }} ({{ totalCount() }} total)</p>
-        <div class="flex gap-2">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-400">
+        <div class="flex items-center gap-3">
+          <span>
+            Showing {{ startItem() }}–{{ endItem() }} of {{ totalCount() }} results
+          </span>
+          <select
+            [(ngModel)]="pageSize"
+            (ngModelChange)="onPageSizeChange()"
+            class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white focus:border-indigo-500 focus:outline-none"
+          >
+            <option [ngValue]="5">5 / page</option>
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="25">25 / page</option>
+            <option [ngValue]="50">50 / page</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            [disabled]="pageNumber() <= 1"
+            (click)="goToPage(1)"
+            class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+          >
+            First
+          </button>
           <button
             type="button"
             [disabled]="pageNumber() <= 1"
             (click)="goToPage(pageNumber() - 1)"
-            class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+            class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
           >
-            Previous
+            Prev
           </button>
+          @for (p of visiblePages(); track p) {
+            <button
+              type="button"
+              (click)="goToPage(p)"
+              class="min-w-[2rem] rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+              [class]="
+                p === pageNumber()
+                  ? 'border-indigo-500 bg-indigo-600 text-white'
+                  : 'border-slate-700 text-slate-300 hover:bg-slate-800'
+              "
+            >
+              {{ p }}
+            </button>
+          }
           <button
             type="button"
             [disabled]="pageNumber() >= totalPages()"
             (click)="goToPage(pageNumber() + 1)"
-            class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-40"
+            class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
           >
             Next
+          </button>
+          <button
+            type="button"
+            [disabled]="pageNumber() >= totalPages()"
+            (click)="goToPage(totalPages())"
+            class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40"
+          >
+            Last
           </button>
         </div>
       </div>
@@ -261,6 +306,8 @@ export class ProductListComponent implements OnInit {
   searchTerm = '';
   sortBy = 'name';
   sortDescending = false;
+  pageSize = 5;
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
@@ -275,12 +322,30 @@ export class ProductListComponent implements OnInit {
     this.loadProducts();
   }
 
+  startItem(): number {
+    return this.totalCount() === 0 ? 0 : (this.pageNumber() - 1) * this.pageSize + 1;
+  }
+
+  endItem(): number {
+    return Math.min(this.pageNumber() * this.pageSize, this.totalCount());
+  }
+
+  visiblePages(): number[] {
+    const total = Math.max(1, this.totalPages());
+    const current = this.pageNumber();
+    const start = Math.max(1, current - 2);
+    const end = Math.min(total, current + 2);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  }
+
   loadProducts(): void {
     this.loading.set(true);
     this.productsService
       .getAll({
         pageNumber: this.pageNumber(),
-        pageSize: 10,
+        pageSize: this.pageSize,
         search: this.searchTerm,
         sortBy: this.sortBy,
         sortDescending: this.sortDescending
@@ -297,6 +362,14 @@ export class ProductListComponent implements OnInit {
   }
 
   onFilterChange(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.pageNumber.set(1);
+      this.loadProducts();
+    }, 300);
+  }
+
+  onPageSizeChange(): void {
     this.pageNumber.set(1);
     this.loadProducts();
   }
