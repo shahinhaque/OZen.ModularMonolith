@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OZen.ModularMonolith.Api/OZen.ModularMonolith.Api.csproj" />
+    <Project Path="src/OZen.ModularMonolith.Application/OZen.ModularMonolith.Application.csproj" />
+    <Project Path="src/OZen.ModularMonolith.Domain/OZen.ModularMonolith.Domain.csproj" />
+    <Project Path="src/OZen.ModularMonolith.Infrastructure/OZen.ModularMonolith.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OZen.ModularMonolith.IntegrationTests/OZen.ModularMonolith.IntegrationTests.csproj" />
+    <Project Path="tests/OZen.ModularMonolith.UnitTests/OZen.ModularMonolith.UnitTests.csproj" />
+  </Folder>
+</Solution>

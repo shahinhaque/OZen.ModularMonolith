@@ -1,0 +1,34 @@
+@baseUrl = https://localhost:7001
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Login as Seeded Admin
+# @name login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@ozen.local",
+  "password": "Admin@1234"
+}
+
+### Get Current User Profile
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### List Products (Paged)
+GET {{baseUrl}}/api/v1/products?pageNumber=1&pageSize=10&sortBy=price
+
+### Create Product (Admin Required)
+POST {{baseUrl}}/api/v1/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "USB-C Docking Station",
+  "sku": "DOC-USBC-04",
+  "description": "11-in-1 dual 4K HDMI hub with 100W PD",
+  "price": 149.99,
+  "stockQuantity": 25
+}
