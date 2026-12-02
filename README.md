@@ -67,3 +67,57 @@ Make sure the backend API is running first (`https://localhost:7112`), then star
   Opens at `http://localhost:3000`
   - [Next.js Usage Guideline](clients/nextjs-web/docs/01-USAGE-GUIDELINE.md)
   - [Next.js Architecture & Functionality](clients/nextjs-web/docs/02-ARCHITECTURE-AND-FUNCTIONALITY.md)
+
+---
+
+## Project Structures
+
+### 1. Backend API (`src/` & `tests/`)
+
+```text
+OZen.ModularMonolith/
+├── OZen.ModularMonolith.slnx
+├── docs/                                     # 01-USAGE-GUIDELINE.md, 02-ARCHITECTURE-AND-FUNCTIONALITY.md
+├── src/
+│   ├── OZen.ModularMonolith.Domain/          # Entities, Result<T>, Error, UserRoles, Exceptions
+│   ├── OZen.ModularMonolith.Application/     # Custom CQRS Dispatcher, Behaviors, Validators, Features (Auth, Products)
+│   ├── OZen.ModularMonolith.Infrastructure/  # EF Core SQLite DbContext, Migrations, Identity, JWT, Seeder
+│   └── OZen.ModularMonolith.Api/             # Controllers, GlobalExceptionHandler, OpenAPI + Swagger + Scalar
+└── tests/
+    ├── OZen.ModularMonolith.UnitTests/       # Validator & Result unit tests
+    └── OZen.ModularMonolith.IntegrationTests/# End-to-end API tests via WebApplicationFactory
+```
+
+### 2. Angular 19 Client (`clients/angular-web/`)
+
+```text
+clients/angular-web/
+├── docs/                                     # 01-USAGE-GUIDELINE.md, 02-ARCHITECTURE-AND-FUNCTIONALITY.md
+└── src/
+    ├── environments/environment.ts           # Backend API base URL
+    └── app/
+        ├── core/
+        │   ├── guards/                       # authGuard, adminGuard, guestGuard
+        │   ├── interceptors/                 # authInterceptor, refreshTokenInterceptor, errorInterceptor
+        │   ├── models/                       # TypeScript DTOs & ProblemDetails
+        │   └── services/                     # AuthService (Signals), ProductsService, ToastService
+        ├── features/                         # auth (login/register), dashboard, products, profile
+        └── shared/                           # ShellLayoutComponent, ToastContainerComponent
+```
+
+### 3. Next.js 16 Client (`clients/nextjs-web/`)
+
+```text
+clients/nextjs-web/
+├── docs/                                     # 01-USAGE-GUIDELINE.md, 02-ARCHITECTURE-AND-FUNCTIONALITY.md
+└── src/
+    ├── middleware.ts                         # Route protection for dashboard & guest routes
+    ├── context/auth-context.tsx              # AuthContext + Toast provider
+    ├── lib/
+    │   ├── api-client.ts                     # Fetch interceptor (Bearer, single-flight refresh, ProblemDetails)
+    │   └── services/                         # auth-service.ts, products-service.ts
+    ├── types/api.ts                          # TypeScript DTOs & ProblemDetails
+    └── app/
+        ├── (auth)/                           # login/page.tsx, register/page.tsx
+        └── (dashboard)/                      # layout.tsx, dashboard/page.tsx, products/page.tsx, profile/page.tsx
+```
